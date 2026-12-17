@@ -1,0 +1,140 @@
+/* Import Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* ===================== */
+/* RESET & BASE STYLES */
+/* ===================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: #f0fdf4; /* soft background */
+}
+
+/* ===================== */
+/* NAVBAR CONTAINER */
+/* ===================== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+  height: 70px;
+  background-color: #059669; /* green */
+  color: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  position: relative;
+}
+
+/* LOGO */
+.navbar-logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform 0.2s ease;
+}
+
+.navbar-logo:hover {
+  transform: scale(1.05);
+}
+
+/* LINKS */
+.navbar-links {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+}
+
+.navbar-links li {
+  position: relative;
+}
+
+.navbar-links li a {
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+/* Hover effect with sliding underline */
+.navbar-links li a:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0%;
+  height: 3px;
+  background: #f0fdf4; /* white underline */
+  border-radius: 12px;
+  transform: translateX(-50%);
+  transition: all 0.3s ease;
+}
+
+.navbar-links li a:hover:before,
+.navbar-links li a.active:before {
+  width: 100%;
+}
+
+/* Hover text color change */
+.navbar-links li a:hover,
+.navbar-links li a.active {
+  color: #f0fdf4;
+  font-weight: 600;
+  background: rgba(255,255,255,0.1);
+}
+
+/* LOGOUT BUTTON */
+.logout-btn {
+  background-color: #ef4444; /* red */
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  margin-top: 0px;
+}
+
+.logout-btn:hover {
+  background-color: #b91c1c;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* ===================== */
+/* RESPONSIVE NAVBAR */
+/* ===================== */
+@media (max-width: 992px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    padding: 15px 20px;
+  }
+  
+  .navbar-links {
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    padding: 5px;
+  }
+  
+}
+
+@media (max-width: 768px) {
+  .navbar-logo {
+    font-size: 1.5rem;
+  }
+  .navbar-links li a {
+    font-size: 0.95rem;
+  }
+}
