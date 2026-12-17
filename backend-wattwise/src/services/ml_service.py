@@ -61,9 +61,31 @@ class BudgetRecommendRequest(BaseModel):
     budget_lkr: float = Field(gt=0)
 
 
+class TariffSimulateRequest(BaseModel):
+    current_kwh: float = Field(gt=0)
+    reduction_percents: list[int] = Field(default_factory=lambda: [10, 20, 30])
+
+
 def compute_bill_lkr(kwh: float) -> float:
-    rate = 28.0
-    return kwh * rate
+    """Compute Sri Lanka 2025 progressive domestic block tariff bill in LKR."""
+    if kwh <= 0:
+        return 75.0
+    blocks = [
+        (0, 30, 4.0, 75.0),
+        (30, 60, 6.0, 200.0),
+        (60, 90, 14.0, 400.0),
+        (90, 120, 20.0, 1000.0),
+        (120, 180, 33.0, 1500.0),
+        (180, float("inf"), 52.0, 2000.0),
+    ]
+    energy_cost = 0.0
+    fixed_charge = 75.0
+    for low, high, rate, fixed in blocks:
+        if kwh > low:
+            used = min(kwh, high) - low if high != float("inf") else kwh - low
+            energy_cost += used * rate
+            fixed_charge = fixed
+    return round(energy_cost + fixed_charge, 2)
 
 
 def build_feature_from_input(user_input: dict[str, Any], month_override: int | None = None) -> dict[str, Any]:
@@ -181,6 +203,31 @@ def recommend_budget(payload: BudgetRecommendRequest) -> dict[str, Any]:
         return {"recommended_hours_per_day": recommended_hours}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/simulate-tariff")
+def simulate_tariff(payload: TariffSimulateRequest) -> dict[str, Any]:
+    baseline_bill = compute_bill_lkr(payload.current_kwh)
+    scenarios = []
+    for pct in payload.reduction_percents:
+        clamped = max(1, min(90, int(pct)))
+        new_kwh = round(payload.current_kwh * (1.0 - clamped / 100.0), 2)
+        new_bill = compute_bill_lkr(new_kwh)
+        monthly_savings = round(max(0.0, baseline_bill - new_bill), 2)
+        scenarios.append(
+            {
+                "reduction_percent": clamped,
+                "projected_kwh": new_kwh,
+                "projected_bill_lkr": new_bill,
+                "monthly_savings_lkr": monthly_savings,
+                "annual_savings_lkr": round(monthly_savings * 12, 2),
+            }
+        )
+    return {
+        "baseline_kwh": round(payload.current_kwh, 2),
+        "baseline_bill_lkr": baseline_bill,
+        "scenarios": scenarios,
+    }
 
 
 if __name__ == "__main__":

@@ -26,4 +26,14 @@ router.post('/recommend-budget', async (req, res) => {
     }
 });
 
+router.post('/simulate-tariff', async (req, res) => {
+    try {
+        const pythonResponse = await axios.post(`${ENERGY_SERVICE_URL}/simulate-tariff`, req.body);
+        res.json(pythonResponse.data);
+    } catch (error) {
+        console.error('Error calling tariff simulator:', error.message);
+        res.status(500).json({ error: 'Tariff simulator error', details: error.message });
+    }
+});
+
 module.exports = router;
