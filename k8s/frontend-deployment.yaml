@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wattwise-frontend
+  namespace: wattwise
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wattwise-frontend
+  template:
+    metadata:
+      labels:
+        app: wattwise-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/vihangakaveesh-netizen/wattwise-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wattwise-frontend
+  namespace: wattwise
+spec:
+  type: LoadBalancer
+  selector:
+    app: wattwise-frontend
+  ports:
+    - port: 80
+      targetPort: 80

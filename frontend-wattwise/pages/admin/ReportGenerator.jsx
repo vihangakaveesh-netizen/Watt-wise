@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
+import { API_URL } from "../../src/config.js";
 import {
   PieChart,
   Pie,
@@ -46,11 +47,11 @@ export default function ReportGenerator() {
 
     const fetchData = async () => {
       try {
-        const applianceRes = await axios.get("http://localhost:5000/api/user-appliances/user-appliances", {
+        const applianceRes = await axios.get(`${API_URL}/api/user-appliances/user-appliances`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
 
-        const forecastRes = await axios.get("http://localhost:5000/api/forecasts", {
+        const forecastRes = await axios.get(`${API_URL}/api/forecasts`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
 

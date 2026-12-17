@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../../src/config.js';
 import { useLocation } from 'react-router-dom';
 import AuthContext from '../../../src/context/authcontext.jsx';
 import {
@@ -25,13 +26,13 @@ export default function UserDashboard() {
     const fetchDashboard = async () => {
       try {
         // 1️⃣ Get user appliances
-        const appliancesRes = await axios.get(`http://localhost:5000/api/user-appliances/${userId}`, {
+        const appliancesRes = await axios.get(`${API_URL}/api/user-appliances/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setAppliances(appliancesRes.data.appliances || []);
 
         // 2️⃣ Get user forecasts
-        const forecastRes = await axios.get(`http://localhost:5000/api/forecasts/user/${userId}`, {
+        const forecastRes = await axios.get(`${API_URL}/api/forecasts/user/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const sortedForecasts = [...forecastRes.data].sort(
@@ -44,7 +45,7 @@ export default function UserDashboard() {
         }
 
         // 3️⃣ Get user recommendations
-        const recRes = await axios.get(`http://localhost:5000/api/user-recommendations/${userId}`, {
+        const recRes = await axios.get(`${API_URL}/api/user-recommendations/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setRecommendations(recRes.data);

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../../src/config.js';
 import { useNavigate } from 'react-router-dom';
 import AuthContext from '../../../src/context/authcontext.jsx';
 import './UserProfile.css';
@@ -23,14 +24,14 @@ export default function UserProfile() {
         if (!userId || !token) return;
 
         // 1️⃣ Fetch user info
-        const userRes = await axios.get(`http://localhost:5000/api/users/${userId}`, {
+        const userRes = await axios.get(`${API_URL}/api/users/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         console.log("User fetched:", userRes.data);
         setUserData(userRes.data);
 
         // 2️⃣ Fetch user's appliances
-        const applianceRes = await axios.get(`http://localhost:5000/api/user-appliances/${userId}`, {
+        const applianceRes = await axios.get(`${API_URL}/api/user-appliances/${userId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         console.log("Appliances fetched:", applianceRes.data);
@@ -51,7 +52,7 @@ export default function UserProfile() {
     if (!window.confirm('Are you sure you want to delete all appliances?')) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/user-appliances/${userId}`, {
+      await axios.delete(`${API_URL}/api/user-appliances/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAppliances([]); // clear locally

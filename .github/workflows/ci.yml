@@ -46,7 +46,8 @@ jobs:
           cache-dependency-path: backend-wattwise/requirements.txt
       - run: |
           pip install -r backend-wattwise/requirements.txt
-          python -m py_compile backend-wattwise/src/services/energy_predictor_service.py backend-wattwise/src/services/budget_recommender_service.py
+          python -m py_compile backend-wattwise/src/services/ml_service.py
+          python -m unittest discover -s backend-wattwise/tests -v
 
   frontend:
     runs-on: ubuntu-latest

@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { API_URL } from '../src/config.js';
 
 // Create an instance of axios
 const api = axios.create({
   // Make sure your backend server is running on this port
-  baseURL: 'http://localhost:5000/api', 
+  baseURL: `${API_URL}/api`, 
   headers: {
     'Content-Type': 'application/json',
   },

@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wattwise-api
+  namespace: wattwise
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wattwise-api
+  template:
+    metadata:
+      labels:
+        app: wattwise-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/vihangakaveesh-netizen/wattwise-api:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: wattwise-config
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: wattwise-secrets
+                  key: MONGO_URI
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: wattwise-secrets
+                  key: JWT_SECRET
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wattwise-api
+  namespace: wattwise
+spec:
+  selector:
+    app: wattwise-api
+  ports:
+    - port: 5000
+      targetPort: 5000

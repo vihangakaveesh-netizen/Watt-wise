@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: wattwise-ml
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend-wattwise/Dockerfile.ml
+    dockerContext: ./backend-wattwise
+    healthCheckPath: /health
+
+  - type: web
+    name: wattwise-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend-wattwise/Dockerfile
+    dockerContext: ./backend-wattwise
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ML_SERVICE_URL
+        sync: false

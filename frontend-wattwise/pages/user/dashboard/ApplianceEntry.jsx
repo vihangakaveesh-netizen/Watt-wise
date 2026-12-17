@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../../src/config.js';
 import './styles/ApplianceEntry.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AuthContext from '../../../src/context/authcontext.jsx'; // <-- Import AuthContext
@@ -36,7 +37,7 @@ export default function ApplianceEntry() {
   useEffect(() => {
     const fetchAppliances = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/user-appliances/${userId}`, {
+        const res = await axios.get(`${API_URL}/api/user-appliances/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setLocation(res.data.location);
@@ -71,7 +72,7 @@ export default function ApplianceEntry() {
     };
 
     try {
-      await axios.post(`http://localhost:5000/api/user-appliances/${userId}`, payload, {
+      await axios.post(`${API_URL}/api/user-appliances/${userId}`, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
 

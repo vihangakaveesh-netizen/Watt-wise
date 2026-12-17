@@ -12,30 +12,15 @@ services:
       timeout: 5s
       retries: 5
 
-  energy-ml:
+  ml-service:
     build:
       context: ./backend-wattwise
       dockerfile: Dockerfile.ml
     restart: unless-stopped
     ports:
-      - "5002:5002"
-    command: ["gunicorn", "--bind", "0.0.0.0:5002", "--workers", "1", "energy_predictor_service:app"]
+      - "8001:8001"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5002/health', timeout=3)"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-
-  budget-ml:
-    build:
-      context: ./backend-wattwise
-      dockerfile: Dockerfile.ml
-    restart: unless-stopped
-    ports:
-      - "5001:5001"
-    command: ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "budget_recommender_service:app"]
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -49,14 +34,11 @@ services:
       PORT: 5000
       MONGO_URI: mongodb://mongo:27017/wattwise
       JWT_SECRET: ${JWT_SECRET:-replace-with-a-long-random-string}
-      ENERGY_SERVICE_URL: http://energy-ml:5002
-      BUDGET_SERVICE_URL: http://budget-ml:5001
+      ML_SERVICE_URL: http://ml-service:8001
     depends_on:
       mongo:
         condition: service_healthy
-      energy-ml:
-        condition: service_started
-      budget-ml:
+      ml-service:
         condition: service_started
 
   frontend:

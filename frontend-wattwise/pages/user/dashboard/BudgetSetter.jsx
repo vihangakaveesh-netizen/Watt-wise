@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../../src/config.js';
 import AuthContext from '../../../src/context/authcontext.jsx';
 import './styles/BudgetSetter.css';
 
@@ -22,7 +23,7 @@ export default function BudgetSetup() {
       try {
         if (!userId || !token) return;
 
-        const res = await axios.get(`http://localhost:5000/api/user-appliances/${userId}`, {
+        const res = await axios.get(`${API_URL}/api/user-appliances/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setAppliances(res.data.appliances || []);
@@ -46,7 +47,7 @@ export default function BudgetSetup() {
 
     try {
       // 1️⃣ Get recommendations from Python service
-      const res = await axios.post('http://localhost:5001/recommend-budget', {
+      const res = await axios.post(`${API_URL}/api/python/recommend-budget`, {
         budget_lkr: parseFloat(budget),
         people,
         month,
@@ -57,7 +58,7 @@ export default function BudgetSetup() {
       setRecommendations(recommendedHours);
 
       // 2️⃣ Send recommendations to Node.js backend
-      await axios.post('http://localhost:5000/api/user-recommendations', {
+      await axios.post(`${API_URL}/api/user-recommendations`, {
         user: userId,
         recommended_hours_per_day: recommendedHours
       }, {

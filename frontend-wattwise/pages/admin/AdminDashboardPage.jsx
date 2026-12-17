@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../src/config.js';
 import AuthContext from '../../src/context/authcontext.jsx';
 import './style/AdminDahsboardPage.css';
 
@@ -22,14 +23,14 @@ export default function AdminDashboard() {
     const fetchAdminData = async () => {
       try {
         // Fetch forecasts
-        const forecastRes = await axios.get('http://localhost:5000/api/forecasts', {
+        const forecastRes = await axios.get(`${API_URL}/api/forecasts`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setForecasts(forecastRes.data);
         setFilteredForecasts(forecastRes.data);
 
         // Fetch users
-        const userRes = await axios.get('http://localhost:5000/api/users', {
+        const userRes = await axios.get(`${API_URL}/api/users`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const normalUsers = userRes.data.filter(u => u.role === 'user');

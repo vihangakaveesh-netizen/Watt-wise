@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
-import axios from 'axios'; // Using axios directly for the Python service
+import axios from 'axios';
+import { API_URL } from '../../../src/config.js';
 import './styles/UsageQuestionnaire.css';
 import AuthContext from '../../../src/context/authcontext.jsx'; // added context
 
@@ -61,7 +62,7 @@ export default function UsageQuestionnaire() {
 
     try {
       // 1️⃣ Call the Python Flask API
-      const response = await axios.post('http://localhost:5002/predict-usage', payload);
+      const response = await axios.post(`${API_URL}/api/python/predict-usage`, payload);
       setPrediction(response.data);
 
       // 2️⃣ Prepare payload for Node.js backend (MongoDB)
@@ -74,7 +75,7 @@ export default function UsageQuestionnaire() {
       };
 
       // 3️⃣ Send to Node.js backend
-      await axios.post('http://localhost:5000/api/forecast', forecastPayload, {
+      await axios.post(`${API_URL}/api/forecast`, forecastPayload, {
         headers: { Authorization: `Bearer ${token}` } // include JWT
       });
 

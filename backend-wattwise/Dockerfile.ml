@@ -8,7 +8,7 @@ WORKDIR /app
 RUN groupadd --system appuser && useradd --system --gid appuser --create-home appuser
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/services/ ./src/services/
 RUN chown -R appuser:appuser /app
@@ -17,6 +17,6 @@ WORKDIR /app/src/services
 
 USER appuser
 
-EXPOSE 5002
+EXPOSE 8001
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5002", "--workers", "1", "energy_predictor_service:app"]
+CMD ["sh", "-c", "uvicorn ml_service:app --host 0.0.0.0 --port ${PORT:-8001}"]

@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import axios from "axios";
+import { API_URL } from "../config.js";
 
 const AuthContext = createContext();
 
@@ -15,7 +16,7 @@ export const AuthProvider = ({ children }) => {
         if (!decoded.role) {
           // Fetch role if missing
           axios
-            .get(`http://localhost:5000/api/users/${decoded.id || decoded._id}`, {
+            .get(`${API_URL}/api/users/${decoded.id || decoded._id}`, {
               headers: { Authorization: `Bearer ${token}` },
             })
             .then((res) => {
@@ -56,7 +57,7 @@ export const AuthProvider = ({ children }) => {
 
       if (!decoded.role) {
         const res = await axios.get(
-          `http://localhost:5000/api/users/${decoded.id || decoded._id}`,
+          `${API_URL}/api/users/${decoded.id || decoded._id}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setUser({

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wattwise-ml
+  namespace: wattwise
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wattwise-ml
+  template:
+    metadata:
+      labels:
+        app: wattwise-ml
+    spec:
+      containers:
+        - name: ml
+          image: ghcr.io/vihangakaveesh-netizen/wattwise-ml:latest
+          ports:
+            - containerPort: 8001
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wattwise-ml
+  namespace: wattwise
+spec:
+  selector:
+    app: wattwise-ml
+  ports:
+    - port: 8001
+      targetPort: 8001
