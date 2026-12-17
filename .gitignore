@@ -12,3 +12,8 @@ __pycache__/
 .vscode/
 backend-wattwise/uploads/*
 !backend-wattwise/uploads/.gitkeep
+
+# Large raw source PDFs & duplicate training artifacts (keep runtime models in backend-wattwise/)
+datasets/*.pdf
+datasets/New folder/models/*.pkl
+

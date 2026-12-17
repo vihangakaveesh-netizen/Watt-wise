@@ -28,7 +28,11 @@ app.use("/api/user-appliances", require("./routes/UserApplianceRoutes"));
 app.use("/api/user-recommendations", require("./routes/userRecommendation"));
 app.use("/api/forecast", require("./routes/forecastRoutes"));
 
-// Default route
+// Health & default routes
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", service: "wattwise-api" });
+});
+
 app.get("/", (req, res) => {
   res.send("Backend server is running");
 });

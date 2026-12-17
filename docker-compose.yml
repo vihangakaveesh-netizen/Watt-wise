@@ -1,0 +1,71 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - wattwise_mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  energy-ml:
+    build:
+      context: ./backend-wattwise
+      dockerfile: Dockerfile.ml
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    command: ["gunicorn", "--bind", "0.0.0.0:5002", "--workers", "1", "energy_predictor_service:app"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5002/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  budget-ml:
+    build:
+      context: ./backend-wattwise
+      dockerfile: Dockerfile.ml
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    command: ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "budget_recommender_service:app"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build: ./backend-wattwise
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/wattwise
+      JWT_SECRET: ${JWT_SECRET:-replace-with-a-long-random-string}
+      ENERGY_SERVICE_URL: http://energy-ml:5002
+      BUDGET_SERVICE_URL: http://budget-ml:5001
+    depends_on:
+      mongo:
+        condition: service_healthy
+      energy-ml:
+        condition: service_started
+      budget-ml:
+        condition: service_started
+
+  frontend:
+    build: ./frontend-wattwise
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  wattwise_mongo:

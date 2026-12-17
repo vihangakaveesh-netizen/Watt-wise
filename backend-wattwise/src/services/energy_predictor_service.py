@@ -1,5 +1,6 @@
 # energy_predictor_service.py
 
+import os
 import json
 import joblib
 import numpy as np
@@ -125,5 +126,14 @@ def predict_usage():
         }), 400
 
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "service": "energy-predictor"})
+
+
 if __name__ == "__main__":
-    app.run(port=5002, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "5002")),
+        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+    )

@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import pandas as pd
@@ -118,6 +119,15 @@ def recommend_budget():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({"status": "ok", "service": "budget-recommender"})
+
+
 # Run server
 if __name__ == '__main__':
-    app.run(port=5001, debug=True)
+    app.run(
+        host='0.0.0.0',
+        port=int(os.getenv('PORT', '5001')),
+        debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true',
+    )
