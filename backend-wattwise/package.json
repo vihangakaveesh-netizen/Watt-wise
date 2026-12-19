@@ -4,8 +4,9 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/server.js"
+    "test": "node --test tests/observability.test.js tests/pythonProxy.test.js",
+    "start": "node src/server.js",
+    "seed:demo": "node scripts/seed-demo-user.js"
   },
   "keywords": [],
   "author": "",

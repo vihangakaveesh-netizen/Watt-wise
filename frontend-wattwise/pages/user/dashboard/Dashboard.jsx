@@ -6,6 +6,7 @@ import AuthContext from '../../../src/context/authcontext.jsx';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
+import TariffSimulatorCard from './TariffSimulatorCard.jsx';
 import './styles/Dashboard.css';
 
 export default function UserDashboard() {
@@ -147,6 +148,9 @@ export default function UserDashboard() {
           <p>No recommendations available.</p>
         )}
       </div>
+
+      {/* What-If CEB Tariff Savings Simulator */}
+      <TariffSimulatorCard initialKwh={latestPrediction?.predictions?.this_month?.predicted_kwh} />
     </div>
   );
 }

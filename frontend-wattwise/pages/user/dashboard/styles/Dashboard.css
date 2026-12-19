@@ -161,6 +161,169 @@ h2 {
 }
 
 /* =============================== */
+/* WHAT-IF TARIFF SIMULATOR */
+/* =============================== */
+.tariff-simulator-section {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  color: #1e293b;
+}
+
+.tariff-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tariff-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.tariff-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.tariff-kwh-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.tariff-kwh-input {
+  width: 160px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.tariff-kwh-input:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+}
+
+.tariff-reduction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 260px;
+}
+
+.tariff-reduction-label {
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.tariff-slider {
+  width: 100%;
+  accent-color: #059669;
+}
+
+.tariff-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.tariff-btn {
+  padding: 6px 16px;
+  border: 1px solid #059669;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #059669;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tariff-btn:hover,
+.tariff-btn.active {
+  background: #059669;
+  color: #ffffff;
+}
+
+.tariff-results {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.tariff-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tariff-stat,
+.tariff-saved-badge {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f1f5f9;
+}
+
+.tariff-stat span,
+.tariff-saved-badge span {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.tariff-stat strong {
+  font-size: 1.3rem;
+}
+
+.tariff-stat small,
+.tariff-saved-badge small {
+  color: #64748b;
+}
+
+.tariff-saved-badge {
+  background: #059669;
+}
+
+.tariff-saved-badge span,
+.tariff-saved-badge small {
+  color: #d1fae5;
+}
+
+.tariff-saved-badge strong {
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+.tariff-chart {
+  width: 100%;
+  min-height: 220px;
+}
+
+.tariff-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.tariff-loading {
+  color: #64748b;
+}
+
+/* =============================== */
 /* RESPONSIVE ADJUSTMENTS */
 /* =============================== */
 @media (max-width: 992px) {
@@ -172,9 +335,14 @@ h2 {
   .predictions-section,
   .recommendations-section,
   .usage-section,
-  .appliances-section {
+  .appliances-section,
+  .tariff-simulator-section {
     width: 100%;
     flex: 0 0 auto;
+  }
+
+  .tariff-results {
+    grid-template-columns: 1fr;
   }
 }
 

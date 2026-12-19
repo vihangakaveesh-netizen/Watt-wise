@@ -1,0 +1,55 @@
+{
+  "model": "RandomForestRegressor",
+  "target": "monthly_kwh_estimate",
+  "units": "kWh/month",
+  "dataset": "datasets/household_monthly_estimates.csv",
+  "features": [
+    "people",
+    "num_appliances",
+    "physics_kwh",
+    "sum_monthly_hours_appliances",
+    "month",
+    "rainy_days",
+    "public_holidays"
+  ],
+  "n_rows": 1500,
+  "n_train": 1200,
+  "n_test": 300,
+  "params": {
+    "seed": 42,
+    "test_size": 0.2,
+    "n_estimators": 300,
+    "max_depth": null,
+    "noise": 0.15
+  },
+  "test": {
+    "rmse": 28.7834,
+    "mae": 21.2218,
+    "r2": 0.8543
+  },
+  "train": {
+    "rmse": 9.5018,
+    "mae": 6.8327,
+    "r2": 0.9829
+  },
+  "physics_baseline_test": {
+    "rmse": 28.655,
+    "mae": 20.861,
+    "r2": 0.8556
+  },
+  "feature_importances": {
+    "people": 0.0106,
+    "num_appliances": 0.0117,
+    "physics_kwh": 0.9253,
+    "sum_monthly_hours_appliances": 0.0298,
+    "month": 0.0103,
+    "rainy_days": 0.0091,
+    "public_holidays": 0.0032
+  },
+  "versions": {
+    "python": "3.13.5",
+    "scikit_learn": "1.6.1",
+    "pandas": "2.3.2",
+    "numpy": "2.3.2"
+  }
+}

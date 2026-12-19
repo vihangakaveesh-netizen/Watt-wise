@@ -16,27 +16,45 @@ const LockIcon = () => (
   </svg>
 );
 
+// Demo credentials come from build-time env vars so no password is committed to source.
+// The demo button is only shown when both values are configured.
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL || "";
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || "";
+const DEMO_ENABLED = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
+    await signIn(email, password);
+  };
+
+  const handleDemoLogin = async () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    await signIn(DEMO_EMAIL, DEMO_PASSWORD, { silent: true });
+  };
+
+  const signIn = async (loginEmail, loginPassword, { silent = false } = {}) => {
   setError("");
+  setSubmitting(true);
 
   try {
     // authService.login returns { token, role, id }
-    const userData = await authService.login(email, password);
+    const userData = await authService.login(loginEmail, loginPassword);
     if (!userData || !userData.token) throw new Error("Login failed");
 
     // Only pass the token string to login
     await login(userData.token);
 
-    // Alert for successful login
-    alert("Successfully logged in");
+    // Alert for successful login (skipped for the 1-click demo flow)
+    if (!silent) alert("Successfully logged in");
 
     // Navigate based on role
     if (userData.role === "admin") navigate("/admin/dashboard");
@@ -44,7 +62,10 @@ export default function LoginPage() {
     else setError("User role not recognized");
 
   } catch (err) {
-    setError(err.message || "Login failed");
+    // authService throws the backend message as a plain string
+    setError((typeof err === "string" ? err : err?.message) || "Login failed");
+  } finally {
+    setSubmitting(false);
   }
 };
   return (
@@ -80,10 +101,27 @@ export default function LoginPage() {
 
           {error && <div className="error-message">{error}</div>}
 
-          <button type="submit" className="submit-btn">
+          <button type="submit" className="submit-btn" disabled={submitting}>
             <span className="btn-text">Sign In</span>
           </button>
         </form>
+
+        {DEMO_ENABLED && (
+          <div className="demo-login">
+            <div className="demo-divider"><span>or</span></div>
+            <button
+              type="button"
+              className="demo-btn"
+              onClick={handleDemoLogin}
+              disabled={submitting}
+            >
+              1-Click Demo User Sign-In
+            </button>
+            <p className="demo-note">
+              Demo environment: signs in to a shared sample account. Data may be reset at any time.
+            </p>
+          </div>
+        )}
 
         <div className="login-footer">
           <p>No account? <Link to="/register" className="create-account-link">Create one</Link></p>
