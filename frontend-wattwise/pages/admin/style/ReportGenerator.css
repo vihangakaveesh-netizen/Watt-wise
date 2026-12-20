@@ -1,55 +1,29 @@
-.report-generator {
-  padding: 20px;
-  font-family: "Arial", sans-serif;
-  color: #2c3e50;
+/* Reports — page-specific styles on top of src/index.css */
+
+.report-export-note {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
-h1 {
-  text-align: center;
-  margin-bottom: 30px;
-  font-size: 2rem;
-  color: #34495e;
+.report-export-note code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--ww-surface-2);
+  border: 1px solid var(--ww-border);
+  font-size: 0.85em;
 }
 
-.charts-row {
+.report-region-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  justify-content: space-between;
-  margin-bottom: 30px;
+  align-items: flex-end;
+  gap: var(--ww-space-4);
 }
 
-.chart-container {
-  background: #fff;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
-  flex: 1 1 48%;
+.report-region-filter > .ww-field {
+  flex: 0 1 280px;
 }
 
-.region-filter {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.region-filter select {
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 1rem;
-}
-
-.region-stats {
-  background: #fff;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
-}
-
-.loading {
-  text-align: center;
-  font-size: 1.5rem;
-  padding: 50px;
+.report-region-stats {
+  flex: 1 1 360px;
 }

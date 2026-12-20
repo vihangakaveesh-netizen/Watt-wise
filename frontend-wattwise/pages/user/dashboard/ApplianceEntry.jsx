@@ -33,6 +33,7 @@ export default function ApplianceEntry() {
   const [location, setLocation] = useState('');
   const [selectedAppliances, setSelectedAppliances] = useState({});
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const fetchAppliances = async () => {
@@ -40,9 +41,9 @@ export default function ApplianceEntry() {
         const res = await axios.get(`${API_URL}/api/user-appliances/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setLocation(res.data.location);
+        setLocation(res.data.location || '');
         const appliances = {};
-        res.data.appliances.forEach(a => {
+        (res.data.appliances || []).forEach(a => {
           appliances[a.name] = true;
         });
         setSelectedAppliances(appliances);
@@ -65,6 +66,7 @@ export default function ApplianceEntry() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSaving(true);
 
     const payload = {
       location,
@@ -84,52 +86,67 @@ export default function ApplianceEntry() {
     } catch (err) {
       setError('Failed to save appliances.');
       console.error(err);
+    } finally {
+      setSaving(false);
     }
   };
 
+  const selectedCount = Object.keys(selectedAppliances).length;
+
   return (
-    <div className="appliance-entry-page">
-      <div className="appliance-entry-container">
-        <h1>My Appliances</h1>
+    <div className="ww-page ww-page--narrow appliance-entry-page">
+      <div className="ww-page-header">
+        <div>
+          <h1>My Appliances</h1>
+          <p>Choose your city and the appliances you use at home.</p>
+        </div>
+      </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-section">
-            <label htmlFor="location">Location:</label>
-            <select
-              id="location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              required
-            >
-              <option value="">Select your city</option>
-              {CITY_OPTIONS.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-          </div>
+      <form onSubmit={handleSubmit} className="ww-card ww-form">
+        <div className="ww-field">
+          <label htmlFor="location" className="ww-label">Location</label>
+          <select
+            id="location"
+            className="ww-select"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            required
+          >
+            <option value="">Select your city</option>
+            {CITY_OPTIONS.map(city => (
+              <option key={city} value={city}>{city}</option>
+            ))}
+          </select>
+        </div>
 
-          <div className="form-section">
-            <label>Select Appliances:</label>
-            <div className="appliances-grid">
-              {AVAILABLE_APPLIANCES.map(a => (
-                <div key={a} className="appliance-item">
+        <fieldset className="ww-field appliance-fieldset">
+          <legend className="ww-label">
+            Select appliances <span className="ww-hint">({selectedCount} selected)</span>
+          </legend>
+          <div className="ww-grid ww-grid--auto">
+            {AVAILABLE_APPLIANCES.map(a => {
+              const checked = !!selectedAppliances[a];
+              return (
+                <label key={a} htmlFor={a} className={`ww-check${checked ? ' ww-check--checked' : ''}`}>
                   <input
                     type="checkbox"
                     id={a}
-                    checked={!!selectedAppliances[a]}
+                    checked={checked}
                     onChange={() => handleApplianceChange(a)}
                   />
-                  <label htmlFor={a}>{a}</label>
-                </div>
-              ))}
-            </div>
+                  <span>{a}</span>
+                </label>
+              );
+            })}
           </div>
+        </fieldset>
 
-          <button type="submit">Save Appliances</button>
-        </form>
+        {error && <div className="ww-alert ww-alert--error" role="alert">{error}</div>}
 
-        {error && <div className="error-message">{error}</div>}
-      </div>
+        <button type="submit" className="ww-btn ww-btn--primary ww-btn--block" disabled={saving}>
+          {saving ? 'Saving...' : 'Save Appliances'}
+        </button>
+      </form>
     </div>
   );
 }

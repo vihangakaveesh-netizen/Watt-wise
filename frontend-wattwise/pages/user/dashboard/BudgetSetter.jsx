@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import { API_URL } from '../../../src/config.js';
 import AuthContext from '../../../src/context/authcontext.jsx';
 import './styles/BudgetSetter.css';
@@ -74,66 +75,83 @@ export default function BudgetSetup() {
   };
 
   return (
-    <div className="appliance-entry-page">
-      <div className="appliance-entry-container">
-        <h1>Budget Setup</h1>
+    <div className="ww-page ww-page--narrow budget-page">
+      <div className="ww-page-header">
+        <div>
+          <h1>Budget Setup</h1>
+          <p>Set a monthly LKR budget and get recommended daily hours per appliance.</p>
+        </div>
+      </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-section">
-            <label htmlFor="people">Number of People in Household:</label>
+      <form onSubmit={handleSubmit} className="ww-card ww-form">
+        <div className="ww-grid ww-grid--2">
+          <div className="ww-field">
+            <label htmlFor="people" className="ww-label">People in household</label>
             <input
               id="people"
               type="number"
               min="1"
+              className="ww-input"
               value={people}
-              onChange={(e) => setPeople(parseInt(e.target.value))}
+              onChange={(e) => setPeople(Math.max(1, parseInt(e.target.value, 10) || 1))}
               required
             />
           </div>
 
-          <div className="form-section">
-            <label htmlFor="budget">Monthly Budget (LKR):</label>
+          <div className="ww-field">
+            <label htmlFor="budget" className="ww-label">Monthly budget (LKR)</label>
             <input
               id="budget"
               type="number"
               min="1"
+              className="ww-input"
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
+              placeholder="e.g. 5000"
               required
             />
           </div>
+        </div>
 
-          <div className="form-section">
-            <label>Your Appliances:</label>
-            <div className="appliances-grid">
+        <div className="ww-field">
+          <span className="ww-label">Your appliances</span>
+          {appliances.length > 0 ? (
+            <ul className="ww-chip-list">
               {appliances.map(a => (
-                <div key={a.name} className="appliance-item">
-                  <span>{a.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <button type="submit" disabled={loading}>
-            {loading ? 'Calculating...' : 'Get Recommendations'}
-          </button>
-        </form>
-
-        {error && <div className="error-message">{error}</div>}
-
-        {recommendations && (
-          <div className="recommendation-results">
-            <h3>Recommended Daily Hours per Appliance</h3>
-            <ul>
-              {Object.entries(recommendations).map(([app, hours]) => (
-                <li key={app}>
-                  <strong>{app}</strong>: {hours} hours/day
-                </li>
+                <li key={a.name} className="ww-chip">{a.name}</li>
               ))}
             </ul>
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="ww-empty">
+              No appliances saved yet. <Link to="/appliancec-entry">Add your appliances</Link> first.
+            </div>
+          )}
+        </div>
+
+        {error && <div className="ww-alert ww-alert--error" role="alert">{error}</div>}
+
+        <button
+          type="submit"
+          className="ww-btn ww-btn--primary ww-btn--block"
+          disabled={loading || appliances.length === 0}
+        >
+          {loading ? 'Calculating...' : 'Get Recommendations'}
+        </button>
+      </form>
+
+      {recommendations && (
+        <section className="ww-card" aria-live="polite">
+          <h2>Recommended Daily Hours per Appliance</h2>
+          <ul className="ww-list">
+            {Object.entries(recommendations).map(([app, hours]) => (
+              <li key={app} className="ww-list-row">
+                <span>{app}</span>
+                <strong>{hours} hours/day</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

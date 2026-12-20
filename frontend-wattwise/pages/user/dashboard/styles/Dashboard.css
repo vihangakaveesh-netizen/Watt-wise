@@ -1,175 +1,26 @@
-/* =============================== */
-/* RESET & BASE STYLES */
-/* =============================== */
-html, body {
-  height: auto;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', sans-serif;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
+/* User dashboard — page-specific styles on top of the design system (src/index.css) */
 
-* {
-  box-sizing: inherit;
-}
-
-/* =============================== */
-/* 2x2 GRID DASHBOARD */
-/* =============================== */
-.dashboard-page {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  padding: 20px;
-  width: 100vw;
-  min-height: 100vh;
-  background: #f9fafb;
-}
-
-/* =============================== */
-/* GRID CELLS */
-/* =============================== */
-.predictions-section {
-  grid-column: 1 / 2;
-  grid-row: 1 / 2;
-  background: #f1f7ff;
-  color: #fef9f0;
-  border-radius: 12px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.recommendations-section {
-  grid-column: 2 / 3;
-  grid-row: 2 / 2;
-  background: #f0fdf4;
-  border-radius: 12px;
-  padding: 20px;
-  overflow-y: auto; /* scroll if too many recommendations */
-}
-
-.usage-section {
-  grid-column: 1 / 2;
-  grid-row: 2 / 1;
-  background: #f3f4f6;
-  border-radius: 12px;
-  padding: 20px;
-  overflow-y: auto; /* scroll if chart is big */
-}
-
-.appliances-section {
-  grid-column: 2 / 3;
-  grid-row: 1 / 2;
-  background: #fef9f0;
-  border-radius: 12px;
-  padding: 20px;
-  overflow-y: auto; /* scroll if appliances exceed */
-}
-
-/* =============================== */
-/* CARDS & CONTENT STYLING */
-/* =============================== */
-.prediction-cards {
-  display: flex;
-  gap: 20px;
-}
-
-.prediction-card {
-  flex: 1;
-  padding: 25px 20px;
-  border-radius: 12px;
-  background-color: #1e293b;
-  color: #fef9f0;
-  text-align: center;
-  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
-}
-
-.prediction-card h3 {
-  font-size: 1.4rem;
-  margin-bottom: 12px;
-}
-
-.prediction-card .kwh {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #f3f4f6;
-}
-
-.prediction-card .bill {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #facc15;
-  margin-top: 8px;
-}
-
-.recommendation-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.recommendation-card {
-  padding: 12px 15px;
-  border-radius: 8px;
-  background-color: #e0f7fa;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.recommendation-card p {
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.recommendation-card h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #059669;
-  margin: 0;
-}
-
-.appliance-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.appliance-card {
-  flex: 1 1 120px;
-  background: white;
-  padding: 15px 10px;
-  border-radius: 10px;
-  text-align: center;
-}
-
-/* Chart container styling */
-.chart-container {
+.dashboard-chart {
   width: 100%;
-  height: 100%;
+  min-height: 320px;
 }
 
-/* Headings */
-h2 {
-  margin-bottom: 12px;
-  font-size: 1.4rem;
-  color: #1e293b;
+.dashboard-page .ww-empty a {
+  color: var(--ww-primary);
+  font-weight: 600;
 }
 
 /* =============================== */
-/* WHAT-IF TARIFF SIMULATOR */
+/* WHAT-IF TARIFF SIMULATOR        */
+/* (markup lives in TariffSimulatorCard.jsx) */
 /* =============================== */
 .tariff-simulator-section {
-  grid-column: 1 / -1;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
-  color: #1e293b;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  box-shadow: var(--ww-shadow);
+  padding: var(--ww-space-5);
+  color: var(--ww-text);
 }
 
 .tariff-header {
@@ -177,20 +28,27 @@ h2 {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ww-space-2);
+  margin-bottom: var(--ww-space-4);
+}
+
+.tariff-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 .tariff-subtitle {
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--ww-text-muted);
 }
 
 .tariff-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: var(--ww-space-5);
   align-items: flex-end;
-  margin-bottom: 16px;
+  margin-bottom: var(--ww-space-4);
 }
 
 .tariff-kwh-label {
@@ -198,73 +56,78 @@ h2 {
   flex-direction: column;
   gap: 6px;
   font-size: 0.9rem;
-  color: #334155;
+  font-weight: 600;
+  color: var(--ww-text);
 }
 
 .tariff-kwh-input {
   width: 160px;
-  padding: 8px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-surface);
+  color: var(--ww-text);
+  font: inherit;
   font-size: 1rem;
 }
 
 .tariff-kwh-input:focus {
   outline: none;
-  border-color: #059669;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+  border-color: var(--ww-primary);
+  box-shadow: 0 0 0 3px var(--ww-focus);
 }
 
 .tariff-reduction {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ww-space-2);
   flex: 1 1 260px;
 }
 
 .tariff-reduction-label {
   font-size: 0.9rem;
-  color: #334155;
+  color: var(--ww-text);
 }
 
 .tariff-slider {
   width: 100%;
-  accent-color: #059669;
+  accent-color: var(--ww-primary);
 }
 
 .tariff-buttons {
   display: flex;
-  gap: 8px;
+  gap: var(--ww-space-2);
 }
 
 .tariff-btn {
   padding: 6px 16px;
-  border: 1px solid #059669;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #059669;
+  border: 1px solid var(--ww-primary);
+  border-radius: var(--ww-radius-pill);
+  background: transparent;
+  color: var(--ww-primary);
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tariff-btn:hover,
 .tariff-btn.active {
-  background: #059669;
-  color: #ffffff;
+  background: var(--ww-primary);
+  color: var(--ww-on-primary);
 }
 
 .tariff-results {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) 2fr;
-  gap: 20px;
+  gap: var(--ww-space-5);
   align-items: center;
 }
 
 .tariff-summary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--ww-space-3);
 }
 
 .tariff-stat,
@@ -272,16 +135,18 @@ h2 {
   display: flex;
   flex-direction: column;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: #f1f5f9;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-surface-2);
+  border: 1px solid var(--ww-border);
 }
 
 .tariff-stat span,
 .tariff-saved-badge span {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #64748b;
+  letter-spacing: 0.05em;
+  color: var(--ww-text-muted);
 }
 
 .tariff-stat strong {
@@ -290,21 +155,22 @@ h2 {
 
 .tariff-stat small,
 .tariff-saved-badge small {
-  color: #64748b;
+  color: var(--ww-text-muted);
 }
 
 .tariff-saved-badge {
-  background: #059669;
+  background: var(--ww-primary-soft);
+  border-color: var(--ww-primary);
 }
 
 .tariff-saved-badge span,
 .tariff-saved-badge small {
-  color: #d1fae5;
+  color: var(--ww-primary);
 }
 
 .tariff-saved-badge strong {
   font-size: 1.5rem;
-  color: #ffffff;
+  color: var(--ww-primary);
 }
 
 .tariff-chart {
@@ -313,47 +179,20 @@ h2 {
 }
 
 .tariff-error {
-  color: #b91c1c;
-  background: #fee2e2;
+  margin: 0;
+  color: var(--ww-danger);
+  background: var(--ww-danger-soft);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--ww-radius-sm);
 }
 
 .tariff-loading {
-  color: #64748b;
+  margin: 0;
+  color: var(--ww-text-muted);
 }
 
-/* =============================== */
-/* RESPONSIVE ADJUSTMENTS */
-/* =============================== */
-@media (max-width: 992px) {
-  .dashboard-page {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-
-  .predictions-section,
-  .recommendations-section,
-  .usage-section,
-  .appliances-section,
-  .tariff-simulator-section {
-    width: 100%;
-    flex: 0 0 auto;
-  }
-
+@media (max-width: 900px) {
   .tariff-results {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .prediction-card .bill {
-    font-size: 1.5rem;
-  }
-  .prediction-card .kwh {
-    font-size: 1.1rem;
-  }
-  .recommendation-card h3 {
-    font-size: 1rem;
   }
 }

@@ -1,0 +1,445 @@
+{
+  "info": {
+    "name": "WattWise - API & ML Contract Tests",
+    "description": "Smoke and contract tests for the WattWise Express API (backend-wattwise) and the FastAPI ML service it proxies under /api/python/*.\n\nVariables: baseUrl = Express API (default http://localhost:5000), mlBaseUrl = FastAPI ML service (default http://localhost:8001), demoEmail / demoPassword = the account seeded by `npm run seed:demo` (DEMO_USER_EMAIL / DEMO_USER_PASSWORD). The demo password is not committed; pass it with --env-var.\n\nTariff expectations are computed by hand from compute_bill_lkr() (2025 CEB domestic blocks), so a failing tariff test means the billing maths changed.\n\nNewman: npx newman run postman/wattwise.postman_collection.json --env-var \"demoPassword=<value>\"",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "mlBaseUrl", "value": "http://localhost:8001" },
+    { "key": "demoEmail", "value": "demo@wattwise.app" },
+    { "key": "demoPassword", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Observability",
+      "item": [
+        {
+          "name": "GET /health (API)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('wattwise-api is ok', function () {",
+                  "  var j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('ok');",
+                  "  pm.expect(j.service).to.eql('wattwise-api');",
+                  "});",
+                  "pm.test('X-Request-ID header is set', function () { pm.expect(pm.response.headers.get('X-Request-ID')).to.be.a('string').and.not.empty; });",
+                  "pm.test('security headers present', function () {",
+                  "  pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');",
+                  "  pm.expect(pm.response.headers.get('X-Frame-Options')).to.eql('DENY');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "GET /health (ML service)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('wattwise-ml is ok', function () {",
+                  "  var j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('ok');",
+                  "  pm.expect(j.service).to.eql('wattwise-ml');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{mlBaseUrl}}/health", "host": ["{{mlBaseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "GET /metrics (Prometheus)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Prometheus text content type', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain'); });",
+                  "pm.test('exposes counters and latency gauge', function () {",
+                  "  var body = pm.response.text();",
+                  "  pm.expect(body).to.include('# TYPE wattwise_http_requests_total counter');",
+                  "  pm.expect(body).to.include('wattwise_http_request_latency_ms_avg');",
+                  "  pm.expect(body).to.match(/wattwise_http_requests_by_status\\{status=\"200\"\\} \\d+/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] }
+          }
+        },
+        {
+          "name": "GET /api/version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('semver and git_sha', function () {",
+                  "  var j = pm.response.json();",
+                  "  pm.expect(j.version).to.match(/^\\d+\\.\\d+\\.\\d+$/);",
+                  "  pm.expect(j).to.have.property('git_sha');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/version", "host": ["{{baseUrl}}"], "path": ["api", "version"] }
+          }
+        },
+        {
+          "name": "GET /api/openapi.json",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('OpenAPI 3 document lists ML routes', function () {",
+                  "  var j = pm.response.json();",
+                  "  pm.expect(j.openapi).to.match(/^3\\./);",
+                  "  pm.expect(j.paths).to.have.property('/api/python/simulate-tariff');",
+                  "  pm.expect(j.paths).to.have.property('/api/python/predict-usage');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/openapi.json", "host": ["{{baseUrl}}"], "path": ["api", "openapi.json"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "POST /api/users/login rejects wrong password (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('generic error message (no user enumeration)', function () { pm.expect(pm.response.json().message).to.eql('Invalid email or password'); });",
+                  "pm.test('no token returned', function () { pm.expect(pm.response.json()).to.not.have.property('token'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"definitely-wrong-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/login", "host": ["{{baseUrl}}"], "path": ["api", "users", "login"] }
+          }
+        },
+        {
+          "name": "POST /api/users/login (demo user)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('demoPassword') && !pm.environment.get('demoPassword')) { console.warn('demoPassword not set; skipping demo login.'); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test('returns JWT, role and no password hash', function () {",
+                  "  pm.expect(j.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.role).to.eql('user');",
+                  "  pm.expect(j).to.not.have.property('password');",
+                  "});",
+                  "if (j.token) { pm.collectionVariables.set('token', j.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/login", "host": ["{{baseUrl}}"], "path": ["api", "users", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tariff Simulator (2025 CEB blocks)",
+      "item": [
+        {
+          "name": "POST /api/python/simulate-tariff (150 kWh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test('baseline 150 kWh = 2310 energy + 1500 fixed = 3810 LKR', function () {",
+                  "  pm.expect(j.baseline_kwh).to.eql(150);",
+                  "  pm.expect(j.baseline_bill_lkr).to.eql(3810);",
+                  "});",
+                  "pm.test('one scenario per requested reduction', function () { pm.expect(j.scenarios).to.have.lengthOf(3); });",
+                  "pm.test('10% cut: 135 kWh = 3315 LKR, saves 495/month and 5940/year', function () {",
+                  "  var s = j.scenarios[0];",
+                  "  pm.expect(s.reduction_percent).to.eql(10);",
+                  "  pm.expect(s.projected_kwh).to.eql(135);",
+                  "  pm.expect(s.projected_bill_lkr).to.eql(3315);",
+                  "  pm.expect(s.monthly_savings_lkr).to.eql(495);",
+                  "  pm.expect(s.annual_savings_lkr).to.eql(5940);",
+                  "});",
+                  "pm.test('savings grow with larger reductions', function () {",
+                  "  pm.expect(j.scenarios[1].monthly_savings_lkr).to.be.above(j.scenarios[0].monthly_savings_lkr);",
+                  "  pm.expect(j.scenarios[2].monthly_savings_lkr).to.be.above(j.scenarios[1].monthly_savings_lkr);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_kwh\": 150,\n  \"reduction_percents\": [10, 20, 30]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/simulate-tariff", "host": ["{{baseUrl}}"], "path": ["api", "python", "simulate-tariff"] }
+          }
+        },
+        {
+          "name": "Reduction percent is clamped to 1-90",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('0 -> 1 and 95 -> 90', function () {",
+                  "  var s = pm.response.json().scenarios;",
+                  "  pm.expect(s[0].reduction_percent).to.eql(1);",
+                  "  pm.expect(s[1].reduction_percent).to.eql(90);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_kwh\": 100,\n  \"reduction_percents\": [0, 95]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/simulate-tariff", "host": ["{{baseUrl}}"], "path": ["api", "python", "simulate-tariff"] }
+          }
+        },
+        {
+          "name": "Invalid payload is rejected (current_kwh <= 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The ML service returns 422; the Express proxy currently re-wraps upstream errors as 500.",
+                  "pm.test('request is not accepted (4xx/5xx)', function () { pm.expect(pm.response.code).to.be.at.least(400); });",
+                  "pm.test('no scenarios returned', function () { pm.expect(pm.response.json()).to.not.have.property('scenarios'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_kwh\": 0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/simulate-tariff", "host": ["{{baseUrl}}"], "path": ["api", "python", "simulate-tariff"] }
+          }
+        },
+        {
+          "name": "ML service validates directly (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Pydantic detail names current_kwh', function () {",
+                  "  var fields = pm.response.json().detail.map(function (d) { return d.loc[d.loc.length - 1]; });",
+                  "  pm.expect(fields).to.include('current_kwh');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_kwh\": -5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{mlBaseUrl}}/simulate-tariff", "host": ["{{mlBaseUrl}}"], "path": ["simulate-tariff"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Usage Forecast & Budget (Random Forest)",
+      "item": [
+        {
+          "name": "POST /api/python/predict-usage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test('this_month and next_month forecasts', function () {",
+                  "  ['this_month', 'next_month'].forEach(function (k) {",
+                  "    pm.expect(j[k].predicted_kwh).to.be.a('number').and.at.least(0);",
+                  "    pm.expect(j[k].predicted_bill_lkr).to.be.a('number').and.at.least(75);",
+                  "  });",
+                  "});",
+                  "pm.test('forecast is in a plausible household range (< 2000 kWh)', function () { pm.expect(j.this_month.predicted_kwh).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"people\": 4,\n  \"month\": 6,\n  \"appliances\": [\"LED Bulb\", \"Ceiling Fan\", \"Rice Cooker\"],\n  \"hours_per_day\": {\n    \"LED Bulb\": 6,\n    \"Ceiling Fan\": 8,\n    \"Rice Cooker\": 1\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/predict-usage", "host": ["{{baseUrl}}"], "path": ["api", "python", "predict-usage"] }
+          }
+        },
+        {
+          "name": "POST /api/python/predict-usage (heavier-use household)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('returns a forecast for a heavier-use household', function () {",
+                  "  pm.expect(pm.response.json().this_month.predicted_kwh).to.be.a('number').and.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"people\": 4,\n  \"month\": 6,\n  \"appliances\": [\"LED Bulb\", \"Ceiling Fan\", \"Rice Cooker\"],\n  \"hours_per_day\": {\n    \"LED Bulb\": 12,\n    \"Ceiling Fan\": 16,\n    \"Rice Cooker\": 2\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/predict-usage", "host": ["{{baseUrl}}"], "path": ["api", "python", "predict-usage"] }
+          }
+        },
+        {
+          "name": "POST /api/python/recommend-budget",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('recommended hours for every appliance, within 0.1-24h', function () {",
+                  "  var h = pm.response.json().recommended_hours_per_day;",
+                  "  ['LED Bulb', 'Ceiling Fan', 'Rice Cooker'].forEach(function (a) {",
+                  "    pm.expect(h).to.have.property(a);",
+                  "    pm.expect(h[a]).to.be.within(0.1, 24);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"people\": 4,\n  \"month\": 6,\n  \"appliances\": [\"LED Bulb\", \"Ceiling Fan\", \"Rice Cooker\"],\n  \"budget_lkr\": 2500\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/python/recommend-budget", "host": ["{{baseUrl}}"], "path": ["api", "python", "recommend-budget"] }
+          }
+        }
+      ]
+    }
+  ]
+}
